@@ -76,9 +76,10 @@ def main() -> None:
     blocks.append(
         "<p>Current pathways on the tab: copper (concentrate → Chancay → power and solar), "
         "balsa (Ecuador blade wood → Guayaquil–Chancay Asia route → wind blades / Goldwind "
-        "Brazil), lithium (mining → refinement → export and manufacturing), and Marcona iron "
-        "ore (mine → San Nicolás port → thermal plant). New pathways are added only when the "
-        "three-layer test holds.</p>"
+        "Brazil), lithium (mining → refinement → export and manufacturing), Marcona iron "
+        "ore (mine → San Nicolás port → thermal plant), and niobium (Catalão / Araxá mining → "
+        "Araxá EPC and offtake → GATE UHV and XNO anodes). New pathways are added only when "
+        "the three-layer test holds.</p>"
     )
     blocks.append("<h2>Interactive map over time</h2>")
     blocks.append(

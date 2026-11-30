@@ -76,6 +76,17 @@ const CHAINS = [
     read:
       "One PRC state company owns the mine, the port the ore leaves from, and a power plant. An accident at the port cut output 10.6%, which shows the port is the choke point.",
   },
+  {
+    id: "niobium",
+    title: "Niobium",
+    long: "Niobium capture pathway",
+    color: "#3f6f8c",
+    stages: ["Niobium mining", "Araxá EPC and offtake", "UHV grid and anodes"],
+    tagline:
+      "Brazil holds most of the world's niobium; a PRC firm owns the number-two mine, contests the next deposit with EPC and offtake, and runs UHV through the same Goiás belt.",
+    read:
+      "CMOC owns Catalão, Fangda and Xinhai contest Araxá, and State Grid builds GATE at Silvânia. Niobium hardens the steel in that grid and feeds a battery-anode plant at Araxá.",
+  },
 ];
 
 const CHAIN_BY_ID = Object.fromEntries(CHAINS.map((c) => [c.id, c]));
@@ -88,6 +99,9 @@ const HUBS = {
   marcona: { label: "Marcona and San Nicolás", latlng: [-15.36, -75.17], labelLeft: true },
   cauchari: { label: "Cauchari-Olaroz", latlng: [-23.45, -66.75] },
   camacari: { label: "Camaçari, Bahia", latlng: [-12.7, -38.32], labelLeft: true },
+  catalao: { label: "Catalão", latlng: [-18.17, -47.95] },
+  araxa: { label: "Araxá", latlng: [-19.59, -46.94], labelLeft: true },
+  silvania: { label: "Silvânia GATE", latlng: [-16.66, -48.61] },
   prc: { label: "PRC (off map, across the Pacific)", latlng: [-17, -112], offMap: true, labelLeft: true },
 };
 
@@ -99,6 +113,9 @@ const FLOWS = [
   { chain: "balsa", from: "prc", to: "camacari", bend: -0.12, label: "Goldwind's first plant outside China, bought from GE (2024)" },
   { chain: "lithium", from: "cauchari", to: "prc", bend: 0.14, label: "Brine product to Ganfeng refining in China (75% global share)" },
   { chain: "marcona", from: "marcona", to: "prc", bend: 0.24, label: "Ore exports go almost entirely to China" },
+  { chain: "niobium", from: "catalao", to: "prc", bend: 0.18, label: "CMOC ferro-niobium from Catalão into PRC-linked steel markets" },
+  { chain: "niobium", from: "araxa", to: "prc", bend: -0.14, label: "Fangda offtake MoU and Xinhai EPC contest on Araxá Nb-REE" },
+  { chain: "niobium", from: "catalao", to: "silvania", bend: -0.2, label: "Nb hardens HSLA steel used in UHV and grid buildout" },
 ];
 
 const PANEL_RE =
@@ -357,6 +374,97 @@ const NODES = [
     label: "Marcona wind and solar",
     desc: "A $348.78 million wind plan (50 turbines, a 220 kV line) has been filed but not built. PRC-owned power already operates around Marcona.",
     match: { layer: ["energy"], country: ["Peru"], re: /marcona|san nicol[aá]s/i },
+  },
+
+  // Niobium
+  {
+    id: "nb_catalao",
+    chains: ["niobium"],
+    stage: 1,
+    hub: "catalao",
+    dir: "in",
+    label: "CMOC Catalão",
+    desc: "CMOC, a PRC firm, owns 100% of the NML niobium mine at Catalão, Goiás—the world's number-two producer. 2025 output hit 10,348 tonnes of niobium as ferro-niobium.",
+    match: {
+      sub: ["niobium"],
+      country: ["Brazil"],
+      head: /cmoc_catalao|catal[aã]o|niobras/i,
+    },
+  },
+  {
+    id: "nb_cbmm",
+    chains: ["niobium"],
+    stage: 1,
+    hub: "araxa",
+    dir: "in",
+    label: "CBMM Araxá",
+    desc: "CBMM at Araxá, Minas Gerais, is the world's largest niobium producer. Allied and Brazilian ownership, with multi-billion-real CapEx plans through 2031.",
+    match: {
+      sub: ["niobium"],
+      country: ["Brazil"],
+      head: /^(cbmm_|codemig_cbmm)/i,
+      not: /echion|\bxno\b|toshiba/i,
+    },
+  },
+  {
+    id: "nb_prc_stakes",
+    chains: ["niobium"],
+    stage: 1,
+    hub: "catalao",
+    dir: "in",
+    label: "PRC niobium stakes",
+    desc: "Beyond Catalão, CNMC bought Minsur's Taboca Pitinga stake, and PRC offtake and EPC interest targets the next Araxá deposit.",
+    match: { sub: ["niobium"], side: ["prc"], country: ["Brazil"] },
+  },
+  {
+    id: "nb_xinhai",
+    chains: ["niobium"],
+    stage: 2,
+    hub: "araxa",
+    dir: "in",
+    label: "Xinhai EPC MoU",
+    desc: "Shandong Xinhai signed a binding MoU for first-and-last refusal on EPCM+O at St George's Araxá Nb-REE project, plus A$8 million equity. Allied advisers (Worley) also sit on the same deposit.",
+    match: {
+      sub: ["engineering_epc"],
+      country: ["Brazil"],
+      head: /xinhai|worley_st_george|arax[aá]/i,
+    },
+  },
+  {
+    id: "nb_fangda",
+    chains: ["niobium"],
+    stage: 2,
+    hub: "araxa",
+    dir: "in",
+    label: "Fangda offtake MoU",
+    desc: "Liaoning Fangda's Beijing Fangda Carbon-Tech signed a non-binding MoU for exclusive rights to 20% of Araxá niobium products for five years, with a prepayment option.",
+    match: { sub: ["niobium"], head: /fangda_st_george/i },
+  },
+  {
+    id: "nb_gate",
+    chains: ["niobium"],
+    stage: 3,
+    hub: "silvania",
+    dir: "in",
+    label: "State Grid GATE UHV",
+    desc: "State Grid Brazil Holding is building the ±800 kV GATE UHVDC line, with the foundation stone at Silvânia, Goiás—same belt as Catalão—at about R$18 billion.",
+    match: {
+      sub: ["power_plants_grid"],
+      country: ["Brazil"],
+      side: ["prc"],
+      // id leads headText; avoid "Distinct from state_grid_ne_uhv…" cross-refs in other assets
+      head: /^(sgbh_gate_uhv|state_grid_ne_uhv_construction|xdcb_brazil_ne_uhv)/i,
+    },
+  },
+  {
+    id: "nb_xno",
+    chains: ["niobium"],
+    stage: 3,
+    hub: "araxa",
+    dir: "in",
+    label: "XNO anode plant",
+    desc: "CBMM opened the world's first volume plant for Echion XNO niobium-based battery anode material at Araxá—2,000 tpy, about 1 GWh of Li-ion cells.",
+    match: { sub: ["niobium"], head: /^cbmm_echion_xno_araxa/i },
   },
 ];
 
